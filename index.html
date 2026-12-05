@@ -52,12 +52,19 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <button onclick="verPlanillaFinal()" class="w-full bg-green-600 text-white font-black py-3 rounded-xl mt-3">📋 Ver Planilla Final para copiar a mano</button>
 </div>
 <div class="card overflow-hidden"><div class="bg-[#dbeafe] px-4 py-3 flex justify-between"><h2 class="font-black text-[#1e3a8a]">RUTA ACTUAL</h2><span class="bg-[#1e3a8a]/20 text-[#1e3a8a] text-[11px] font-bold px-3 py-1 rounded-full">ACTIVO</span></div><div class="table-wrap"><table><thead><tr><th>Hora</th><th>Día</th><th>Fecha</th><th>Sale de</th><th>Hora</th><th>Día</th><th>Fecha Llega</th><th>Llegada a</th><th>Km Comunes</th><th>Km 100</th><th>Km Viático</th><th>Control</th><th>X</th></tr></thead><tbody id="tbody"></tbody></table></div><div class="grid grid-cols-3 gap-2 p-3 bg-[#f8fafc] border-t"><div class="text-center"><div class="text-[10px] font-bold text-gray-500">TOTAL KM</div><div id="totKm" class="font-black text-[#1e3a8a] text-lg">0 km</div></div><div class="text-center"><div class="text-[10px] font-bold text-gray-500">TOTAL KM 100%</div><div id="tot100" class="font-black text-orange-600 text-lg">0 km</div></div><div class="text-center"><div class="text-[10px] font-bold text-gray-500">TOTAL KM VIÁTICO</div><div id="totViat" class="font-black text-green-700 text-lg">0 km</div></div></div><div class="text-center text-[11px] text-gray-500 pb-3">Viático mínimo por viaje: 350 km</div></div>
-<div class="card p-5"><h2 class="text-[20px] font-black text-[#1e3a8a]">Nuevo registro</h2><div class="grid grid-cols-2 gap-3 mt-4">
+<div class="card p-5"><h2 class="text-[20px] font-black text-[#1e3a8a]">Nuevo registro</h2>
+<div id="kmGuardadoBox" style="background:#eef6ff;border:1.5px solid #bcd9ff;padding:12px;border-radius:12px;margin:12px 0;display:none;">
+  <div style="font-size:12px;font-weight:800;color:#1e3a8a;">✅ KM DE INICIO GUARDADO (sin papel)</div>
+  <div style="font-size:16px;font-weight:900;color:#1e3a8a;margin-top:4px;"><span id="kmGuardadoTexto">-</span> km</div>
+  <div style="font-size:11px;color:#64748b;margin-top:4px;">Cuando volvés, ya está puesto. Solo poné el km de llegada.</div>
+  <button type="button" onclick="borrarKmInicio()" style="margin-top:8px;background:#fee2e2;color:#dc2626;font-weight:800;padding:6px 12px;border-radius:8px;font-size:11px;">Borrar km guardado</button>
+</div>
+<div class="grid grid-cols-2 gap-3 mt-4">
 <div><label class="label">Hora salida</label><div class="hora-wrap"><input id="hSalida" type="time" class="input-field" value="08:30" oninput="check100();verHora()"><span id="verSalida" class="hora-ver">08:30 hs</span></div></div>
 <div><label class="label">Día salida (automático)</label><select id="dSalida" class="input-field" onchange="check100()"><option>Lun</option><option>Mar</option><option>Mie</option><option>Jue</option><option>Vie</option><option>Sab</option><option>Dom</option></select></div>
 <div><label class="label">Fecha salida</label><input id="fSalida" type="date" class="input-field" onchange="autoDia();check100()"></div>
 <div><label class="label">Sale de</label><input id="saleDe" type="text" class="input-field" placeholder="ROSARIO"></div>
-<div><label class="label">Km Salida</label><input id="kmSalida" type="number" class="input-field" placeholder="125430"></div>
+<div><label class="label">Km Salida</label><input id="kmSalida" type="number" class="input-field" placeholder="125430" oninput="guardarKmInicio(this.value)"></div>
 <div><label class="label">Hora llegada</label><div class="hora-wrap"><input id="hLlegada" type="time" class="input-field" value="14:45" oninput="check100();verHora()"><span id="verLlegada" class="hora-ver">14:45 hs</span></div></div>
 <div><label class="label">Día llegada (automático)</label><select id="dLlegada" class="input-field" onchange="check100()"><option>Lun</option><option>Mar</option><option>Mie</option><option>Jue</option><option>Vie</option><option>Sab</option><option>Dom</option></select></div>
 <div><label class="label">Fecha llegada</label><input id="fLlegada" type="date" class="input-field" onchange="autoDia();check100()"></div>
@@ -101,10 +108,8 @@ let usuarioActual = null;
 let hoyISO = new Date().toISOString().slice(0,10);
 document.getElementById('fSalida').value = hoyISO;
 document.getElementById('fLlegada').value = hoyISO;
-// --- REGLA: SAB 00:01-13:00 COMUN, SAB 13:00-00:00 100%, DOM 100%, FERIADO 100% ---
 const FERIADOS = new Set(["01-01","02-16","02-17","03-24","04-02","04-03","05-01","05-25","06-17","06-20","07-09","08-17","10-12","11-20","12-08","12-25"]);
 function esFeriado(fechaISO){ if(!fechaISO) return false; return FERIADOS.has(fechaISO.slice(5)); }
-// REFORMA: DIA AUTOMATICO AL ELEGIR FECHA - SOLO FECHA Y DIA
 function diaDesdeFecha(iso){ if(!iso) return ""; const dias=["Dom","Lun","Mar","Mie","Jue","Vie","Sab"]; return dias[new Date(iso+"T12:00:00").getDay()]; }
 function autoDia(){
   let fS = document.getElementById('fSalida').value;
@@ -148,6 +153,7 @@ async function cargarDeNube(){
   document.getElementById('nombreChofer').textContent = nombreGuardado || "SIN NOMBRE";
   document.getElementById('emailUsuario').textContent = usuarioActual.email;
   render(); autoDia(); check100(); verHora();
+  cargarKmInicioGuardado();
   await guardarEnNube();
 }
 window.loginEmail = async () => {
@@ -274,6 +280,7 @@ window.guardar = async function(){
  registros.push({hS,dS:diaRealS,fS,sale,hL,dL:diaRealL,fL,llega,kmComunes:kmCom,km100,kmViatico,control:ctrl});
  await guardarEnNube(); render();
  document.getElementById('saleDe').value='';document.getElementById('llegaA').value='';document.getElementById('kmSalida').value=kmL;document.getElementById('kmLlegada').value='';document.getElementById('kmCorte13').value='';document.getElementById('calc100').textContent='';check100();
+ guardarKmInicio(kmL);
 }
 window.render = function(){
  const tb=document.getElementById('tbody');let fil=filtradosPeriodo();
@@ -306,6 +313,31 @@ window.cerrarFinal = function(){document.getElementById('modalFinal').style.disp
 window.imprimirFinal = function(){window.print();}
 window.exportar = function(){let csv="Chofer,"+nombreGuardado+"\nHora,Dia,Fecha,Sale de,Hora,Dia,Fecha Llega,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n";registros.forEach(r=>{csv+=`${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='mi_ruta.csv';a.click();}
 window.exportarPeriodo = function(){let fil=filtradosPeriodo();let d=document.getElementById('perDesde').value,h=document.getElementById('perHasta').value;let csv=`Planilla ${nombreGuardado} - ${d} al ${h}\nN,Hora Sal,Dia,Fecha Sal,Sale de,Hora Lleg,Dia,Fecha Lleg,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n`;fil.forEach((r,i)=>{csv+=`${i+1},${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=`planilla_${d}_al_${h}.csv`;a.click();}
+// --- KM INICIO GUARDADO ---
+window.guardarKmInicio = function(valor){
+  if(!valor) return;
+  localStorage.setItem('miRuta_kmInicio', valor);
+  cargarKmInicioGuardado();
+}
+window.cargarKmInicioGuardado = function(){
+  var km = localStorage.getItem('miRuta_kmInicio');
+  var box = document.getElementById('kmGuardadoBox');
+  var txt = document.getElementById('kmGuardadoTexto');
+  var inp = document.getElementById('kmSalida');
+  if(km){
+    box.style.display = 'block';
+    txt.textContent = km;
+    if(inp && !inp.value){
+      inp.value = km;
+    }
+  } else {
+    box.style.display = 'none';
+  }
+}
+window.borrarKmInicio = function(){
+  localStorage.removeItem('miRuta_kmInicio');
+  cargarKmInicioGuardado();
+}
 // --- SOLO ALERTAS 00:01 Y 00:00 ---
 let ultimoAvisoInicio = "";
 let ultimoAvisoCierre = "";
@@ -341,6 +373,7 @@ function checkCierreDia(){
 }
 setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
+cargarKmInicioGuardado();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
