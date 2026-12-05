@@ -68,6 +68,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <div class="col-span-2"><label class="label" style="color:#15803d">Control (N°)</label><input id="controlNum" type="number" class="input-field" style="background:#dcfce7;border-color:#16a34a" value="1"></div>
 </div><button onclick="guardar()" class="w-full bg-[#1e3a8a] text-white font-black py-4 rounded-xl mt-5">Guardar y Calcular Ruta</button></div>
 <div class="flex gap-2"><button onclick="exportar()" class="flex-1 bg-white border border-[#1e3a8a] text-[#1e3a8a] font-bold py-3 rounded-xl text-sm">Exportar Excel</button><button onclick="borrarTodo()" class="flex-1 bg-white border border-red-200 text-red-600 font-bold py-3 rounded-xl text-sm">Borrar todo</button></div>
+<button onclick="abrirConsumo()" style="width:100%;background:#f97316;color:white;font-weight:900;padding:14px;border-radius:12px;margin-top:10px;font-size:16px">Consumo</button>
 </div>
 </div>
 <div id="modalFinal" class="modal" onclick="if(event.target.id==='modalFinal')cerrarFinal()">
@@ -80,10 +81,20 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <div class="flex gap-2 mt-4"><button onclick="imprimirFinal()" class="flex-1 bg-[#1e3a8a] text-white font-bold py-3 rounded-xl">🖨️ Imprimir / PDF</button><button onclick="exportarPeriodo()" class="flex-1 bg-green-600 text-white font-bold py-3 rounded-xl">📥 Excel de este periodo</button></div>
 </div>
 </div>
+<div id="modalConsumo" class="modal" onclick="if(event.target.id==='modalConsumo')cerrarConsumo()">
+<div class="modal-content" style="max-width:480px">
+<div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px] text-[#1e3a8a]">CONTROL DE CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold">X</button></div>
+<input id="kmConsumo" type="number" class="input-field" placeholder="Km recorridos Ej: 120">
+<input id="litrosConsumo" type="number" class="input-field mt-2" placeholder="Litros cargados Ej: 10">
+<input id="precioConsumo" type="number" class="input-field mt-2" placeholder="Precio por litro Ej: 1300 (opcional)">
+<button onclick="guardarConsumo()" style="width:100%;background:#f97316;color:white;font-weight:900;padding:14px;border-radius:12px;margin-top:12px">Guardar viaje</button>
+<div id="listaConsumo" class="mt-4"></div>
+</div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBtE7xSCMKB5jgW3yXv7fwAEVvLDW4RLlw",
   authDomain: "mi-ruta-eb2c3.firebaseapp.com",
@@ -390,6 +401,40 @@ function checkCierreDia(){
 }
 setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
+// --- CONSUMO ---
+window.abrirConsumo = async function(){
+  document.getElementById('modalConsumo').style.display='block';
+  await cargarConsumo();
+}
+window.cerrarConsumo = function(){
+  document.getElementById('modalConsumo').style.display='none';
+}
+window.guardarConsumo = async function(){
+  const km = parseFloat(document.getElementById('kmConsumo').value);
+  const litros = parseFloat(document.getElementById('litrosConsumo').value);
+  const precio = parseFloat(document.getElementById('precioConsumo').value) || 0;
+  if(!km || !litros){ alert("Poné km y litros"); return; }
+  const consumo = (litros / km * 100).toFixed(2);
+  await addDoc(collection(db, 'viajes'), {
+    uid: usuarioActual.uid,
+    km, litros, precio, consumo: parseFloat(consumo),
+    fecha: new Date()
+  });
+  document.getElementById('kmConsumo').value="";
+  document.getElementById('litrosConsumo').value="";
+  document.getElementById('precioConsumo').value="";
+  await cargarConsumo();
+}
+async function cargarConsumo(){
+  const q = query(collection(db, 'viajes'), where('uid','==',usuarioActual.uid), orderBy('fecha','desc'), limit(20));
+  const snap = await getDocs(q);
+  let html = "";
+  snap.forEach(d=>{
+    const v = d.data();
+    html += `<div style="background:#f7f8fa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px"><b>${v.km} km</b> - ${v.litros} L - <b>${v.consumo} L/100km</b>${v.precio?` - $${(v.precio*v.litros).toFixed(0)}`:''}</div>`;
+  });
+  document.getElementById('listaConsumo').innerHTML = html || "<p style='text-align:center;color:#666;font-size:13px'>Todavía no hay viajes</p>";
+}
 cargarGuardado();
 </script>
 <script>
