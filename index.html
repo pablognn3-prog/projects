@@ -83,7 +83,6 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBtE7xSCMKB5jgW3yXv7fwAEVvLDW4RLlw",
   authDomain: "mi-ruta-eb2c3.firebaseapp.com",
@@ -96,15 +95,16 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const messaging = getMessaging(app);
 let registros = [];
 let nombreGuardado = "";
 let usuarioActual = null;
 let hoyISO = new Date().toISOString().slice(0,10);
 document.getElementById('fSalida').value = hoyISO;
 document.getElementById('fLlegada').value = hoyISO;
+// --- REGLA: SAB 00:01-13:00 COMUN, SAB 13:00-00:00 100%, DOM 100%, FERIADO 100% ---
 const FERIADOS = new Set(["01-01","02-16","02-17","03-24","04-02","04-03","05-01","05-25","06-17","06-20","07-09","08-17","10-12","11-20","12-08","12-25"]);
 function esFeriado(fechaISO){ if(!fechaISO) return false; return FERIADOS.has(fechaISO.slice(5)); }
+// REFORMA: DIA AUTOMATICO AL ELEGIR FECHA - SOLO FECHA Y DIA
 function diaDesdeFecha(iso){ if(!iso) return ""; const dias=["Dom","Lun","Mar","Mie","Jue","Vie","Sab"]; return dias[new Date(iso+"T12:00:00").getDay()]; }
 function autoDia(){
   let fS = document.getElementById('fSalida').value;
@@ -306,38 +306,41 @@ window.cerrarFinal = function(){document.getElementById('modalFinal').style.disp
 window.imprimirFinal = function(){window.print();}
 window.exportar = function(){let csv="Chofer,"+nombreGuardado+"\nHora,Dia,Fecha,Sale de,Hora,Dia,Fecha Llega,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n";registros.forEach(r=>{csv+=`${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='mi_ruta.csv';a.click();}
 window.exportarPeriodo = function(){let fil=filtradosPeriodo();let d=document.getElementById('perDesde').value,h=document.getElementById('perHasta').value;let csv=`Planilla ${nombreGuardado} - ${d} al ${h}\nN,Hora Sal,Dia,Fecha Sal,Sale de,Hora Lleg,Dia,Fecha Lleg,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n`;fil.forEach((r,i)=>{csv+=`${i+1},${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=`planilla_${d}_al_${h}.csv`;a.click();}
-// --- AVISO CIERRE DIA LUN A VIE 00:00 + PUSH ---
+// --- SOLO ALERTAS 00:01 Y 00:00 ---
+let ultimoAvisoInicio = "";
 let ultimoAvisoCierre = "";
 window.activarAvisos = async function(){
   if(!('Notification' in window)){ alert('Este celu no soporta avisos'); return; }
   let perm = await Notification.requestPermission();
   if(perm !== 'granted'){ alert('No diste permiso'); return; }
-  try{
-    const reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-    const token = await getToken(messaging, { serviceWorkerRegistration: reg });
-    if(token && usuarioActual){
-      await setDoc(doc(db, "usuarios", usuarioActual.uid), { pushToken: token, avisos: true }, {merge:true});
-      alert('Avisos activados, llega aunque no uses la app');
-    } else { alert('Avisos activados'); }
-  }catch(e){ alert('Avisos activados'); }
+  alert('Avisos activados');
+}
+function checkInicioDia(){
+  let ahora = new Date();
+  let h = ahora.getHours(), m = ahora.getMinutes();
+  if(h===0 && m===1){
+    let clave = ahora.toISOString().slice(0,10);
+    if(ultimoAvisoInicio === clave) return;
+    ultimoAvisoInicio = clave;
+    if(Notification.permission === 'granted'){
+      new Notification('Mi Ruta - Arrancaste', {body: 'Arrancaste el día 00:01. Buen viaje.', icon: 'icon.svg'});
+    }
+  }
 }
 function checkCierreDia(){
   let ahora = new Date();
-  let dia = ahora.getDay();
   let h = ahora.getHours(), m = ahora.getMinutes();
-  if(dia>=1 && dia<=5 && h===0 && m===0){
+  if(h===0 && m===0){
     let clave = ahora.toISOString().slice(0,10);
     if(ultimoAvisoCierre === clave) return;
     ultimoAvisoCierre = clave;
     if(Notification.permission === 'granted'){
-      new Notification('Mi Ruta - Cierre del día', {body: 'Cierra el día. Revisá tu ruta de hoy.', icon: 'icon-192.png'});
+      new Notification('Mi Ruta - Cierre del día', {body: 'Cierra el día 00:00. Revisá tu ruta de hoy.', icon: 'icon.svg'});
     }
   }
 }
+setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
-onMessage(messaging, (payload)=>{
-  new Notification(payload.notification?.title || 'Mi Ruta', {body: payload.notification?.body || 'Cierre del día', icon: 'icon-192.png'});
-});
 </script>
 <script>
 if ('serviceWorker' in navigator) {
