@@ -27,6 +27,7 @@ input[type="time"]{color:transparent}
 input[type="time"]::-webkit-datetime-edit-ampm-field{display:none}
 input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 @media print{.modal{position:static;background:white;padding:0}.modal-content{box-shadow:none}button{display:none}}
+.item{background:#f7f8fa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
 </style>
 </head>
 <body class="pb-24">
@@ -84,11 +85,12 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <div id="modalConsumo" class="modal" onclick="if(event.target.id==='modalConsumo')cerrarConsumo()">
 <div class="modal-content" style="max-width:480px">
 <div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px] text-[#1e3a8a]">CONTROL DE CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold">X</button></div>
-<input id="kmConsumo" type="number" class="input-field" placeholder="Km recorridos Ej: 120">
-<input id="litrosConsumo" type="number" class="input-field mt-2" placeholder="Litros cargados Ej: 10">
-<input id="precioConsumo" type="number" class="input-field mt-2" placeholder="Precio por litro Ej: 1300 (opcional)">
-<button onclick="guardarConsumo()" style="width:100%;background:#f97316;color:white;font-weight:900;padding:14px;border-radius:12px;margin-top:12px">Guardar viaje</button>
-<div id="listaConsumo" class="mt-4"></div>
+<p id="userNameConsumo" style="text-align:center"></p>
+<input id="km" type="number" placeholder="Km recorridos Ej: 120">
+<input id="litros" type="number" placeholder="Litros cargados Ej: 10">
+<input id="precio" type="number" placeholder="Precio por litro Ej: 1300 (opcional)">
+<button onclick="guardarConsumo()" style="width:100%;padding:13px;border:0;border-radius:12px;background:#111;color:#fff;font-size:16px;cursor:pointer;margin-top:10px">Guardar viaje</button>
+<div id="lista"></div>
 </div>
 </div>
 <script type="module">
@@ -401,18 +403,19 @@ function checkCierreDia(){
 }
 setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
-// --- CONSUMO ---
+// --- CONSUMO (TU CODIGO, ADAPTADO) ---
 window.abrirConsumo = async function(){
   document.getElementById('modalConsumo').style.display='block';
+  document.getElementById('userNameConsumo').textContent = "Hola, " + (usuarioActual.displayName || usuarioActual.email);
   await cargarConsumo();
 }
 window.cerrarConsumo = function(){
   document.getElementById('modalConsumo').style.display='none';
 }
 window.guardarConsumo = async function(){
-  const km = parseFloat(document.getElementById('kmConsumo').value);
-  const litros = parseFloat(document.getElementById('litrosConsumo').value);
-  const precio = parseFloat(document.getElementById('precioConsumo').value) || 0;
+  const km = parseFloat(document.getElementById('km').value);
+  const litros = parseFloat(document.getElementById('litros').value);
+  const precio = parseFloat(document.getElementById('precio').value) || 0;
   if(!km || !litros){ alert("Poné km y litros"); return; }
   const consumo = (litros / km * 100).toFixed(2);
   await addDoc(collection(db, 'viajes'), {
@@ -420,9 +423,9 @@ window.guardarConsumo = async function(){
     km, litros, precio, consumo: parseFloat(consumo),
     fecha: new Date()
   });
-  document.getElementById('kmConsumo').value="";
-  document.getElementById('litrosConsumo').value="";
-  document.getElementById('precioConsumo').value="";
+  document.getElementById('km').value="";
+  document.getElementById('litros').value="";
+  document.getElementById('precio').value="";
   await cargarConsumo();
 }
 async function cargarConsumo(){
@@ -431,9 +434,9 @@ async function cargarConsumo(){
   let html = "";
   snap.forEach(d=>{
     const v = d.data();
-    html += `<div style="background:#f7f8fa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px"><b>${v.km} km</b> - ${v.litros} L - <b>${v.consumo} L/100km</b>${v.precio?` - $${(v.precio*v.litros).toFixed(0)}`:''}</div>`;
+    html += `<div class="item"><b>${v.km} km</b> - ${v.litros} L - <b>${v.consumo} L/100km</b>${v.precio?` - $${(v.precio*v.litros).toFixed(0)}`:''}</div>`;
   });
-  document.getElementById('listaConsumo').innerHTML = html || "<p style='text-align:center;color:#666;font-size:13px'>Todavía no hay viajes</p>";
+  document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#666;text-align:center;margin-top:10px'>Todavía no hay viajes</p>";
 }
 cargarGuardado();
 </script>
