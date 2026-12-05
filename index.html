@@ -327,11 +327,11 @@ window.cerrarFinal = function(){document.getElementById('modalFinal').style.disp
 window.imprimirFinal = function(){window.print();}
 window.exportar = function(){let csv="Chofer,"+nombreGuardado+"\nHora,Dia,Fecha,Sale de,Hora,Dia,Fecha Llega,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n";registros.forEach(r=>{csv+=`${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='mi_ruta.csv';a.click();}
 window.exportarPeriodo = function(){let fil=filtradosPeriodo();let d=document.getElementById('perDesde').value,h=document.getElementById('perHasta').value;let csv=`Planilla ${nombreGuardado} - ${d} al ${h}\nN,Hora Sal,Dia,Fecha Sal,Sale de,Hora Lleg,Dia,Fecha Lleg,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n`;fil.forEach((r,i)=>{csv+=`${i+1},${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=`planilla_${d}_al_${h}.csv`;a.click();}
-// --- SOLO GUARDADO: KM, LUGAR, HORA, FECHA ---
+// --- SOLO GUARDADO: KM, LUGAR, HORA, FECHA - SIN CARTEL ---
 let timerKm = null;
 function guardarTodo(){
   clearTimeout(timerKm);
-  timerKm = setTimeout(async ()=>{ await guardarEnNube(); }, 300);
+  timerKm = setTimeout(async ()=>{ await guardarEnNube(); }, 200);
 }
 window.guardarKmInicio = async function(valor){ if(!valor) return; kmInicioGuardado = String(valor); guardarTodo(); }
 window.guardarLugar = async function(valor){ if(!valor) return; lugarGuardado = String(valor).toUpperCase(); guardarTodo(); }
@@ -342,10 +342,10 @@ window.cargarGuardado = function(){
   var inpLugar = document.getElementById('saleDe');
   var inpHora = document.getElementById('hSalida');
   var inpFecha = document.getElementById('fSalida');
-  if(inpKm && kmInicioGuardado && !inpKm.value) inpKm.value = kmInicioGuardado;
-  if(inpLugar && lugarGuardado && !inpLugar.value) inpLugar.value = lugarGuardado;
-  if(inpHora && horaGuardada && !inpHora.value) inpHora.value = horaGuardada;
-  if(inpFecha && fechaGuardada && !inpFecha.value) inpFecha.value = fechaGuardada;
+  if(inpKm && kmInicioGuardado) inpKm.value = kmInicioGuardado;
+  if(inpLugar && lugarGuardado) inpLugar.value = lugarGuardado;
+  if(inpHora && horaGuardada) inpHora.value = horaGuardada;
+  if(inpFecha && fechaGuardada) inpFecha.value = fechaGuardada;
 }
 document.addEventListener('visibilitychange', async ()=>{
   if(document.visibilityState === 'hidden'){
