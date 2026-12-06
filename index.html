@@ -28,43 +28,25 @@ input[type="time"]::-webkit-datetime-edit-ampm-field{display:none}
 input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 @media print{.modal{position:static;background:white;padding:0}.modal-content{box-shadow:none}button{display:none}}
 .item{background:#f7f8fa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
-
-/* === SOLO CONSUMO - CARBONO + RELIEVE + METAL === */
-#modalConsumo .modal-content{
-  max-width:480px;
-  background:
-    linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%),
-    linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%),
-    #111;
-  background-size:20px 20px;
-  background-position:0 0, 10px 10px;
-  border:2px solid #c0c0c0;
-  box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 30px rgba(0,0,0,0.7), 0 0 0 1px #888;
-  border-radius:16px;
-  padding:16px;
-  color:white;
-}
-#modalConsumo h2{color:white;text-shadow:0 2px 4px black}
-#modalConsumo .input-consumo{
-  width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;
-  box-shadow: inset 0 2px 5px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.3);font-weight:bold;color:#1e293b;
-}
-#modalConsumo .btn-guardar-consumo{
-  width:100%;padding:13px;border:2px solid #c0c0c0;border-radius:12px;
-  background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;
-  box-shadow:0 5px 0 #b38600, 0 8px 15px rgba(0,0,0,0.5);cursor:pointer;margin-top:10px;
-}
-#modalConsumo .btn-guardar-consumo:active{transform:translateY(3px);box-shadow:0 2px 0 #b38600}
-#modalConsumo .cajas-consumo{display:flex;gap:8px;margin:12px 0}
-#modalConsumo .caja-consumo{
-  flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;
-  box-shadow:0 5px 0 rgba(0,0,0,0.3), 0 8px 15px rgba(0,0,0,0.4);font-weight:bold;
-}
-#modalConsumo .caja-consumo.amarillo{background:linear-gradient(180deg,#ffe600,#ffb800);color:black}
-#modalConsumo .caja-consumo.blanco{background:linear-gradient(180deg,#ffffff,#d9d9d9);color:black}
-#modalConsumo .item-consumo{
-  background:rgba(255,255,255,0.1);border:1px solid #888;padding:10px;margin-top:8px;border-radius:8px;font-size:14px;color:white;
-}
+#modalConsumo .modal-content{max-width:480px;background:linear-gradient(45deg,#1a1a1a 25%,transparent 25%,transparent 75%,#1a1a1a 75%),linear-gradient(45deg,#1a1a1a 25%,transparent 25%,transparent 75%,#1a1a1a 75%),#111;background-size:20px 20px;background-position:0 0,10px 10px;border:2px solid #c0c0c0;box-shadow:inset 0 0 20px rgba(0,0,0,0.8),0 10px 30px rgba(0,0,0,0.7),0 0 0 1px #888;border-radius:16px;padding:16px;color:white}
+/* TEMA 2 CARBONO */
+body.tema-carbono{background:#111}
+body.tema-carbono .card{background:linear-gradient(45deg,#1a1a1a 25%,transparent 25%,transparent 75%,#1a1a1a 75%),linear-gradient(45deg,#1a1a1a 25%,transparent 25%,transparent 75%,#1a1a1a 75%),#111;background-size:20px 20px;background-position:0 0,10px 10px;border:2px solid #c0c0c0;box-shadow:inset 0 0 20px rgba(0,0,0,0.8),0 10px 30px rgba(0,0,0,0.7),0 0 0 1px #888;color:white}
+body.tema-carbono .input-field{background:#fff;border:2px solid #c0c0c0;color:#000;box-shadow:inset 0 2px 5px rgba(0,0,0,0.2)}
+body.tema-carbono .label{color:#ffe600}
+body.tema-carbono th{background:#222;border:1px solid #c0c0c0;color:#ffe600}
+body.tema-carbono td{color:white;border-bottom:1px solid #444}
+body.tema-carbono .alert100{background:#222;border:2px solid #c0c0c0;color:white}
+body.tema-carbono .periodo{background:#222;border:2px solid #c0c0c0;color:white}
+body.tema-carbono .modal-content{background:#111;border:2px solid #c0c0c0;color:white}
+body.tema-carbono .final-table th{background:#222;color:#ffe600;border:1px solid #c0c0c0}
+body.tema-carbono .final-table td{border:1px solid #444;color:white}
+body.tema-carbono .hora-ver{background:#fff;color:#000}
+body.tema-carbono button{background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5);border:2px solid #c0c0c0}
+body.tema-carbono .bg-\[\#1e3a8a\]{background:linear-gradient(180deg,#222,#111)!important;border-bottom:2px solid #c0c0c0}
+body.tema-carbono .text-\[\#1e3a8a\]{color:#ffe600!important}
+body.tema-carbono .bg-\[\#dbeafe\]{background:#222!important;border-bottom:2px solid #c0c0c0}
+body.tema-carbono .bg-\[\#f8fafc\]{background:#222!important;color:white}
 </style>
 </head>
 <body class="pb-24">
@@ -81,7 +63,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
   </div>
 </div>
 <div id="appPrincipal" class="hidden">
-<div class="bg-[#1e3a8a] text-white px-4 pt-6 pb-5 rounded-b-[28px]"><div class="max-w-5xl mx-auto text-center"><div id="nombreChofer" onclick="cambiarNombre()" class="text-[26px] font-black cursor-pointer"></div><div class="text-[10px] opacity-60 mt-1">tocá el nombre para editar</div><div id="emailUsuario" class="text-[11px] opacity-70 mt-1"></div><button onclick="cerrarSesion()" class="text-[11px] bg-white/20 px-3 py-1 rounded-full mt-2">Cerrar sesión</button><button onclick="activarAvisos()" class="text-[11px] bg-white/20 px-3 py-1 rounded-full mt-2 ml-2">🔔 Activar avisos</button></div></div>
+<div class="bg-[#1e3a8a] text-white px-4 pt-6 pb-5 rounded-b-[28px]"><div class="max-w-5xl mx-auto text-center"><div id="nombreChofer" onclick="cambiarNombre()" class="text-[26px] font-black cursor-pointer"></div><div class="text-[10px] opacity-60 mt-1">tocá el nombre para editar</div><div id="emailUsuario" class="text-[11px] opacity-70 mt-1"></div><button onclick="cerrarSesion()" class="text-[11px] bg-white/20 px-3 py-1 rounded-full mt-2">Cerrar sesión</button><button onclick="activarAvisos()" class="text-[11px] bg-white/20 px-3 py-1 rounded-full mt-2 ml-2">🔔 Activar avisos</button><button onclick="cambiarTema()" class="text-[11px] bg-white/20 px-3 py-1 rounded-full mt-2 ml-2">🎨 Cambiar tema</button></div></div>
 <div class="max-w-5xl mx-auto px-3 -mt-3 space-y-4">
 <div class="card p-4 periodo mt-4">
 <div class="flex justify-between items-center"><h2 class="font-black text-[#1e3a8a] text-[14px]">PERIODO DE PLANILLA (15 al 15)</h2><button onclick="setPeriodoActual()" class="text-[11px] bg-[#1e3a8a] text-white px-3 py-1 rounded-full font-bold">Hoy → 15 al 15</button></div>
@@ -119,28 +101,25 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <div class="flex gap-2 mt-4"><button onclick="imprimirFinal()" class="flex-1 bg-[#1e3a8a] text-white font-bold py-3 rounded-xl">🖨️ Imprimir / PDF</button><button onclick="exportarPeriodo()" class="flex-1 bg-green-600 text-white font-bold py-3 rounded-xl">📥 Excel de este periodo</button></div>
 </div>
 </div>
-
-<!-- MODAL CONSUMO MODIFICADO -->
 <div id="modalConsumo" class="modal" onclick="if(event.target.id==='modalConsumo')cerrarConsumo()">
 <div class="modal-content">
-<div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px]">MI RUTA - CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold text-black">X</button></div>
+<div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px]" style="color:white;text-shadow:0 2px 4px black">MI RUTA - CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold text-black">X</button></div>
 <label class="label" style="color:white">Fecha</label>
-<input id="fechaConsumo" type="date" class="input-consumo">
+<input id="fechaConsumo" type="date" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold">
 <label class="label" style="color:white">Km recorridos</label>
-<input id="km" type="number" placeholder="Km recorridos Ej: 120" class="input-consumo">
+<input id="km" type="number" placeholder="Km recorridos Ej: 120" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold">
 <label class="label" style="color:white">Litros cargados</label>
-<input id="litros" type="number" placeholder="Litros cargados Ej: 10" class="input-consumo">
-<button onclick="guardarConsumo()" class="btn-guardar-consumo">Guardar viaje</button>
-<div class="cajas-consumo">
-  <div class="caja-consumo amarillo"><div style="font-size:10px">Total km</div><div id="totalKmConsumo" style="font-size:16px">0</div></div>
-  <div class="caja-consumo blanco"><div style="font-size:10px">Total litros</div><div id="totalLitrosConsumo" style="font-size:16px">0</div></div>
-  <div class="caja-consumo amarillo"><div style="font-size:10px">Promedio</div><div id="promedioConsumo" style="font-size:16px">0.00</div></div>
+<input id="litros" type="number" placeholder="Litros cargados Ej: 10" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold">
+<button onclick="guardarConsumo()" style="width:100%;padding:13px;border:2px solid #c0c0c0;border-radius:12px;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5);cursor:pointer;margin-top:10px">Guardar viaje</button>
+<div style="display:flex;gap:8px;margin:12px 0">
+  <div style="flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,0.3)"><div style="font-size:10px">Total km</div><div id="totalKmConsumo" style="font-size:16px">0</div></div>
+  <div style="flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;background:linear-gradient(180deg,#ffffff,#d9d9d9);color:black;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,0.3)"><div style="font-size:10px">Total litros</div><div id="totalLitrosConsumo" style="font-size:16px">0</div></div>
+  <div style="flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,0.3)"><div style="font-size:10px">Promedio</div><div id="promedioConsumo" style="font-size:16px">0.00</div></div>
 </div>
 <h3 style="color:white;font-weight:900;margin-top:10px">Viajes recientes</h3>
 <div id="lista"></div>
 </div>
 </div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -388,7 +367,6 @@ window.cerrarFinal = function(){document.getElementById('modalFinal').style.disp
 window.imprimirFinal = function(){window.print();}
 window.exportar = function(){let csv="Chofer,"+nombreGuardado+"\nHora,Dia,Fecha,Sale de,Hora,Dia,Fecha Llega,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n";registros.forEach(r=>{csv+=`${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='mi_ruta.csv';a.click();}
 window.exportarPeriodo = function(){let fil=filtradosPeriodo();let d=document.getElementById('perDesde').value,h=document.getElementById('perHasta').value;let csv=`Planilla ${nombreGuardado} - ${d} al ${h}\nN,Hora Sal,Dia,Fecha Sal,Sale de,Hora Lleg,Dia,Fecha Lleg,Llegada a,Km Comunes,Km 100,Km Viatico,Control\n`;fil.forEach((r,i)=>{csv+=`${i+1},${r.hS},${r.dS},${r.fS},${r.sale},${r.hL},${r.dL},${r.fL},${r.llega},${r.kmComunes},${r.km100},${r.kmViatico},${r.control}\n`});let blob=new Blob([csv],{type:'text/csv'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download=`planilla_${d}_al_${h}.csv`;a.click();}
-// --- SOLO GUARDADO: KM, LUGAR, HORA, FECHA ---
 let timerKm = null;
 function guardarTodo(){
   clearTimeout(timerKm);
@@ -416,7 +394,6 @@ document.addEventListener('visibilitychange', async ()=>{
 window.addEventListener('beforeunload', async ()=>{
   await guardarEnNube();
 });
-// --- SOLO ALERTAS 00:01 Y 00:00 ---
 let ultimoAvisoInicio = "";
 let ultimoAvisoCierre = "";
 window.activarAvisos = async function(){
@@ -451,7 +428,6 @@ function checkCierreDia(){
 }
 setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
-// --- CONSUMO MODIFICADO: CARBONO + RELIEVE + METAL + FECHA + SIN PRECIO ---
 window.abrirConsumo = function(){
   document.getElementById('modalConsumo').style.display='block';
   document.getElementById('fechaConsumo').value = new Date().toISOString().slice(0,10);
@@ -484,9 +460,17 @@ function cargarConsumo(){
   let html = "";
   lista.slice(0,20).forEach(v=>{
     let f = v.fecha ? v.fecha.split('-').reverse().join('/') : '';
-    html += `<div class="item-consumo"><b>${f}</b> - ${v.km} km - ${v.litros} L - <b>${v.consumo} L/100km</b></div>`;
+    html += `<div style="background:rgba(255,255,255,0.1);border:1px solid #888;padding:10px;margin-top:8px;border-radius:8px;font-size:14px;color:white"><b>${f}</b> - ${v.km} km - ${v.litros} L - <b>${v.consumo} L/100km</b></div>`;
   });
   document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#ccc;text-align:center;margin-top:10px'>Todavía no hay viajes</p>";
+}
+window.cambiarTema = function(){
+  document.body.classList.toggle('tema-carbono');
+  let esCarbono = document.body.classList.contains('tema-carbono');
+  localStorage.setItem('temaMiRuta', esCarbono ? 'carbono' : 'original');
+}
+if(localStorage.getItem('temaMiRuta') === 'carbono'){
+  document.body.classList.add('tema-carbono');
 }
 cargarGuardado();
 </script>
