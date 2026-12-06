@@ -28,6 +28,43 @@ input[type="time"]::-webkit-datetime-edit-ampm-field{display:none}
 input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 @media print{.modal{position:static;background:white;padding:0}.modal-content{box-shadow:none}button{display:none}}
 .item{background:#f7f8fa;border-radius:12px;padding:10px;margin-top:8px;font-size:14px}
+
+/* === SOLO CONSUMO - CARBONO + RELIEVE + METAL === */
+#modalConsumo .modal-content{
+  max-width:480px;
+  background:
+    linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%),
+    linear-gradient(45deg, #1a1a1a 25%, transparent 25%, transparent 75%, #1a1a1a 75%),
+    #111;
+  background-size:20px 20px;
+  background-position:0 0, 10px 10px;
+  border:2px solid #c0c0c0;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 10px 30px rgba(0,0,0,0.7), 0 0 0 1px #888;
+  border-radius:16px;
+  padding:16px;
+  color:white;
+}
+#modalConsumo h2{color:white;text-shadow:0 2px 4px black}
+#modalConsumo .input-consumo{
+  width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;
+  box-shadow: inset 0 2px 5px rgba(0,0,0,0.2), 0 2px 5px rgba(0,0,0,0.3);font-weight:bold;color:#1e293b;
+}
+#modalConsumo .btn-guardar-consumo{
+  width:100%;padding:13px;border:2px solid #c0c0c0;border-radius:12px;
+  background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;
+  box-shadow:0 5px 0 #b38600, 0 8px 15px rgba(0,0,0,0.5);cursor:pointer;margin-top:10px;
+}
+#modalConsumo .btn-guardar-consumo:active{transform:translateY(3px);box-shadow:0 2px 0 #b38600}
+#modalConsumo .cajas-consumo{display:flex;gap:8px;margin:12px 0}
+#modalConsumo .caja-consumo{
+  flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;
+  box-shadow:0 5px 0 rgba(0,0,0,0.3), 0 8px 15px rgba(0,0,0,0.4);font-weight:bold;
+}
+#modalConsumo .caja-consumo.amarillo{background:linear-gradient(180deg,#ffe600,#ffb800);color:black}
+#modalConsumo .caja-consumo.blanco{background:linear-gradient(180deg,#ffffff,#d9d9d9);color:black}
+#modalConsumo .item-consumo{
+  background:rgba(255,255,255,0.1);border:1px solid #888;padding:10px;margin-top:8px;border-radius:8px;font-size:14px;color:white;
+}
 </style>
 </head>
 <body class="pb-24">
@@ -82,16 +119,28 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <div class="flex gap-2 mt-4"><button onclick="imprimirFinal()" class="flex-1 bg-[#1e3a8a] text-white font-bold py-3 rounded-xl">🖨️ Imprimir / PDF</button><button onclick="exportarPeriodo()" class="flex-1 bg-green-600 text-white font-bold py-3 rounded-xl">📥 Excel de este periodo</button></div>
 </div>
 </div>
+
+<!-- MODAL CONSUMO MODIFICADO -->
 <div id="modalConsumo" class="modal" onclick="if(event.target.id==='modalConsumo')cerrarConsumo()">
-<div class="modal-content" style="max-width:480px">
-<div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px] text-[#1e3a8a]">CONTROL DE CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold">X</button></div>
-<input id="km" type="number" placeholder="Km recorridos Ej: 120">
-<input id="litros" type="number" placeholder="Litros cargados Ej: 10">
-<input id="precio" type="number" placeholder="Precio por litro Ej: 1300 (opcional)">
-<button onclick="guardarConsumo()" style="width:100%;padding:13px;border:0;border-radius:12px;background:#111;color:#fff;font-size:16px;cursor:pointer;margin-top:10px">Guardar viaje</button>
+<div class="modal-content">
+<div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px]">MI RUTA - CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold text-black">X</button></div>
+<label class="label" style="color:white">Fecha</label>
+<input id="fechaConsumo" type="date" class="input-consumo">
+<label class="label" style="color:white">Km recorridos</label>
+<input id="km" type="number" placeholder="Km recorridos Ej: 120" class="input-consumo">
+<label class="label" style="color:white">Litros cargados</label>
+<input id="litros" type="number" placeholder="Litros cargados Ej: 10" class="input-consumo">
+<button onclick="guardarConsumo()" class="btn-guardar-consumo">Guardar viaje</button>
+<div class="cajas-consumo">
+  <div class="caja-consumo amarillo"><div style="font-size:10px">Total km</div><div id="totalKmConsumo" style="font-size:16px">0</div></div>
+  <div class="caja-consumo blanco"><div style="font-size:10px">Total litros</div><div id="totalLitrosConsumo" style="font-size:16px">0</div></div>
+  <div class="caja-consumo amarillo"><div style="font-size:10px">Promedio</div><div id="promedioConsumo" style="font-size:16px">0.00</div></div>
+</div>
+<h3 style="color:white;font-weight:900;margin-top:10px">Viajes recientes</h3>
 <div id="lista"></div>
 </div>
 </div>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -402,35 +451,42 @@ function checkCierreDia(){
 }
 setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
-// --- CONSUMO SOLO APP, SIN GOOGLE NI INTERNET ---
+// --- CONSUMO MODIFICADO: CARBONO + RELIEVE + METAL + FECHA + SIN PRECIO ---
 window.abrirConsumo = function(){
   document.getElementById('modalConsumo').style.display='block';
+  document.getElementById('fechaConsumo').value = new Date().toISOString().slice(0,10);
   cargarConsumo();
 }
 window.cerrarConsumo = function(){
   document.getElementById('modalConsumo').style.display='none';
 }
 window.guardarConsumo = function(){
+  const fecha = document.getElementById('fechaConsumo').value;
   const km = parseFloat(document.getElementById('km').value);
   const litros = parseFloat(document.getElementById('litros').value);
-  const precio = parseFloat(document.getElementById('precio').value) || 0;
-  if(!km || !litros){ alert("Poné km y litros"); return; }
+  if(!fecha || !km || !litros){ alert("Poné fecha, km y litros"); return; }
   const consumo = (litros / km * 100).toFixed(2);
   let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
-  lista.unshift({km, litros, precio, consumo: parseFloat(consumo), fecha: new Date().toISOString()});
+  lista.unshift({fecha, km, litros, consumo: parseFloat(consumo)});
   localStorage.setItem('viajesConsumo', JSON.stringify(lista));
   document.getElementById('km').value="";
   document.getElementById('litros').value="";
-  document.getElementById('precio').value="";
   cargarConsumo();
 }
 function cargarConsumo(){
   let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
+  let totalKm = lista.reduce((a,v)=>a+v.km,0);
+  let totalLitros = lista.reduce((a,v)=>a+v.litros,0);
+  let promedio = totalKm ? (totalLitros/totalKm*100).toFixed(2) : '0.00';
+  document.getElementById('totalKmConsumo').textContent = totalKm;
+  document.getElementById('totalLitrosConsumo').textContent = totalLitros;
+  document.getElementById('promedioConsumo').textContent = promedio;
   let html = "";
   lista.slice(0,20).forEach(v=>{
-    html += `<div class="item"><b>${v.km} km</b> - ${v.litros} L - <b>${v.consumo} L/100km</b>${v.precio?` - $${(v.precio*v.litros).toFixed(0)}`:''}</div>`;
+    let f = v.fecha ? v.fecha.split('-').reverse().join('/') : '';
+    html += `<div class="item-consumo"><b>${f}</b> - ${v.km} km - ${v.litros} L - <b>${v.consumo} L/100km</b></div>`;
   });
-  document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#666;text-align:center;margin-top:10px'>Todavía no hay viajes</p>";
+  document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#ccc;text-align:center;margin-top:10px'>Todavía no hay viajes</p>";
 }
 cargarGuardado();
 </script>
