@@ -85,7 +85,6 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <div id="modalConsumo" class="modal" onclick="if(event.target.id==='modalConsumo')cerrarConsumo()">
 <div class="modal-content" style="max-width:480px">
 <div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px] text-[#1e3a8a]">CONTROL DE CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold">X</button></div>
-<p id="userNameConsumo" style="text-align:center"></p>
 <input id="km" type="number" placeholder="Km recorridos Ej: 120">
 <input id="litros" type="number" placeholder="Litros cargados Ej: 10">
 <input id="precio" type="number" placeholder="Precio por litro Ej: 1300 (opcional)">
@@ -96,7 +95,7 @@ input[type="time"]::-webkit-calendar-picker-indicator{opacity:1}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, where, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBtE7xSCMKB5jgW3yXv7fwAEVvLDW4RLlw",
   authDomain: "mi-ruta-eb2c3.firebaseapp.com",
@@ -403,37 +402,32 @@ function checkCierreDia(){
 }
 setInterval(checkInicioDia, 30000);
 setInterval(checkCierreDia, 30000);
-// --- CONSUMO (TU CODIGO, ADAPTADO) ---
-window.abrirConsumo = async function(){
+// --- CONSUMO SOLO APP, SIN GOOGLE NI INTERNET ---
+window.abrirConsumo = function(){
   document.getElementById('modalConsumo').style.display='block';
-  document.getElementById('userNameConsumo').textContent = "Hola, " + (usuarioActual.displayName || usuarioActual.email);
-  await cargarConsumo();
+  cargarConsumo();
 }
 window.cerrarConsumo = function(){
   document.getElementById('modalConsumo').style.display='none';
 }
-window.guardarConsumo = async function(){
+window.guardarConsumo = function(){
   const km = parseFloat(document.getElementById('km').value);
   const litros = parseFloat(document.getElementById('litros').value);
   const precio = parseFloat(document.getElementById('precio').value) || 0;
   if(!km || !litros){ alert("Poné km y litros"); return; }
   const consumo = (litros / km * 100).toFixed(2);
-  await addDoc(collection(db, 'viajes'), {
-    uid: usuarioActual.uid,
-    km, litros, precio, consumo: parseFloat(consumo),
-    fecha: new Date()
-  });
+  let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
+  lista.unshift({km, litros, precio, consumo: parseFloat(consumo), fecha: new Date().toISOString()});
+  localStorage.setItem('viajesConsumo', JSON.stringify(lista));
   document.getElementById('km').value="";
   document.getElementById('litros').value="";
   document.getElementById('precio').value="";
-  await cargarConsumo();
+  cargarConsumo();
 }
-async function cargarConsumo(){
-  const q = query(collection(db, 'viajes'), where('uid','==',usuarioActual.uid), orderBy('fecha','desc'), limit(20));
-  const snap = await getDocs(q);
+function cargarConsumo(){
+  let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
   let html = "";
-  snap.forEach(d=>{
-    const v = d.data();
+  lista.slice(0,20).forEach(v=>{
     html += `<div class="item"><b>${v.km} km</b> - ${v.litros} L - <b>${v.consumo} L/100km</b>${v.precio?` - $${(v.precio*v.litros).toFixed(0)}`:''}</div>`;
   });
   document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#666;text-align:center;margin-top:10px'>Todavía no hay viajes</p>";
