@@ -47,6 +47,11 @@ body.tema-carbono .text-\[\#1e3a8a\]{color:#ffe600!important}
 body.tema-carbono .bg-\[\#dbeafe\]{background:#222!important;border-bottom:2px solid #c0c0c0}
 body.tema-carbono .bg-\[\#f8fafc\]{background:#222!important;color:white}
 body.tema-carbono button[onclick="setPeriodoActual()"]{background:#222!important;color:white!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #000,0 8px 15px rgba(0,0,0,0.5)!important}
+body.tema-carbono #modalConsumo input{background:#fff!important;color:#000!important;border:2px solid #c0c0c0!important}
+body.tema-carbono #modalConsumo input::placeholder{color:#666!important}
+body.tema-carbono #modalConsumo input[type="date"]{color:#000!important}
+body.tema-carbono button[onclick="guardar()"]{background:linear-gradient(180deg,#ffe600,#ffb800)!important;color:black!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5)!important}
+body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg,#ffe600,#ffb800)!important;color:black!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5)!important}
 </style>
 </head>
 <body class="pb-24">
@@ -105,11 +110,11 @@ body.tema-carbono button[onclick="setPeriodoActual()"]{background:#222!important
 <div class="modal-content">
 <div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px]" style="color:white;text-shadow:0 2px 4px black">MI RUTA - CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold text-black">X</button></div>
 <label class="label" style="color:white">Fecha</label>
-<input id="fechaConsumo" type="date" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold">
+<input id="fechaConsumo" type="date" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000">
 <label class="label" style="color:white">Km recorridos</label>
-<input id="km" type="number" placeholder="Km recorridos Ej: 120" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold">
+<input id="km" type="number" placeholder="Km recorridos Ej: 120" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000">
 <label class="label" style="color:white">Litros cargados</label>
-<input id="litros" type="number" placeholder="Litros cargados Ej: 10" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold">
+<input id="litros" type="number" placeholder="Litros cargados Ej: 10" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000">
 <button onclick="guardarConsumo()" style="width:100%;padding:13px;border:2px solid #c0c0c0;border-radius:12px;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5);cursor:pointer;margin-top:10px">Guardar viaje</button>
 <div style="display:flex;gap:8px;margin:12px 0">
   <div style="flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,0.3)"><div style="font-size:10px">Total km</div><div id="totalKmConsumo" style="font-size:16px">0</div></div>
