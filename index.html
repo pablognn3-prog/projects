@@ -86,12 +86,12 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
 <div class="card p-5"><h2 class="text-[20px] font-black text-[#1e3a8a]">Nuevo registro</h2>
 <div id="cancelRutaBox" style="display:none;margin:10px 0"><button onclick="cancelarEdicionRuta()" style="width:100%;padding:12px;border-radius:12px;background:#dc2626;color:white;font-weight:900;border:2px solid #c0c0c0">❌ Cancelar edición (volver sin guardar)</button></div>
 <div class="grid grid-cols-2 gap-3 mt-4">
-<div><label class="label">Hora salida</label><div class="hora-wrap"><input id="hSalida" type="time" class="input-field" value="08:30" oninput="check100();verHora();guardarHora(this.value)" onblur="guardarHora(this.value)"><span id="verSalida" class="hora-ver">08:30 hs</span></div></div>
+<div><label class="label">Hora salida</label><div class="hora-wrap"><input id="hSalida" type="time" class="input-field" value="08:30" oninput="check100();verHora();guardarHoraSalida(this.value)" onblur="guardarHoraSalida(this.value)"><span id="verSalida" class="hora-ver">08:30 hs</span></div></div>
 <div><label class="label">Día salida (automático)</label><select id="dSalida" class="input-field" onchange="check100()"><option>Lun</option><option>Mar</option><option>Mie</option><option>Jue</option><option>Vie</option><option>Sab</option><option>Dom</option></select></div>
 <div><label class="label">Fecha salida</label><input id="fSalida" type="date" class="input-field" onchange="autoDia();check100();guardarFecha(this.value)"></div>
 <div><label class="label">Sale de</label><input id="saleDe" type="text" class="input-field" placeholder="ROSARIO" oninput="guardarLugar(this.value)" onblur="guardarLugar(this.value)"></div>
 <div><label class="label">Km Salida</label><input id="kmSalida" type="number" class="input-field" placeholder="125430" oninput="guardarKmInicio(this.value)" onblur="guardarKmInicio(this.value)"></div>
-<div><label class="label">Hora llegada</label><div class="hora-wrap"><input id="hLlegada" type="time" class="input-field" value="14:45" oninput="check100();verHora()"><span id="verLlegada" class="hora-ver">14:45 hs</span></div></div>
+<div><label class="label">Hora llegada</label><div class="hora-wrap"><input id="hLlegada" type="time" class="input-field" value="14:45" oninput="check100();verHora();guardarHoraLlegada(this.value)" onblur="guardarHoraLlegada(this.value)"><span id="verLlegada" class="hora-ver">14:45 hs</span></div></div>
 <div><label class="label">Día llegada (automático)</label><select id="dLlegada" class="input-field" onchange="check100()"><option>Lun</option><option>Mar</option><option>Mie</option><option>Jue</option><option>Vie</option><option>Sab</option><option>Dom</option></select></div>
 <div><label class="label">Fecha llegada</label><input id="fLlegada" type="date" class="input-field" onchange="autoDia();check100()"></div>
 <div><label class="label">Llega a</label><input id="llegaA" type="text" class="input-field" placeholder="CORDOBA"></div>
@@ -174,7 +174,8 @@ let nombreGuardado = "";
 let usuarioActual = null;
 let kmInicioGuardado = "";
 let lugarGuardado = "";
-let horaGuardada = "";
+let horaSalidaGuardada = "";
+let horaLlegadaGuardada = "";
 let fechaGuardada = "";
 let hoyISO = new Date().toISOString().slice(0,10);
 document.getElementById('fSalida').value = hoyISO;
@@ -199,7 +200,8 @@ async function guardarEnNube(){
     periodo: {d: document.getElementById('perDesde').value, h: document.getElementById('perHasta').value},
     kmInicioGuardado: kmInicioGuardado,
     lugarGuardado: lugarGuardado,
-    horaGuardada: horaGuardada,
+    horaSalidaGuardada: horaSalidaGuardada,
+    horaLlegadaGuardada: horaLlegadaGuardada,
     fechaGuardada: fechaGuardada,
     actualizado: new Date().toISOString()
   });
@@ -212,7 +214,8 @@ async function cargarDeNube(){
     nombreGuardado = data.nombre || "";
     kmInicioGuardado = data.kmInicioGuardado || "";
     lugarGuardado = data.lugarGuardado || "";
-    horaGuardada = data.horaGuardada || "";
+    horaSalidaGuardada = data.horaSalidaGuardada || data.horaGuardada || "";
+    horaLlegadaGuardada = data.horaLlegadaGuardada || "";
     fechaGuardada = data.fechaGuardada || "";
     if(data.periodo){
       document.getElementById('perDesde').value = data.periodo.d;
@@ -223,7 +226,8 @@ async function cargarDeNube(){
     nombreGuardado = "";
     kmInicioGuardado = "";
     lugarGuardado = "";
-    horaGuardada = "";
+    horaSalidaGuardada = "";
+    horaLlegadaGuardada = "";
     fechaGuardada = "";
     let p = getDefaultPeriodo();
     document.getElementById('perDesde').value = p.d;
@@ -365,7 +369,8 @@ window.guardar = async function(){
  registros.push({hS,dS:diaRealS,fS,sale,hL,dL:diaRealL,fL,llega,kmComunes:kmCom,km100,kmViatico,control:ctrl,kmS,kmL,corte});
  kmInicioGuardado = String(kmL);
  lugarGuardado = llega;
- horaGuardada = hL;
+ horaSalidaGuardada = hL;
+ horaLlegadaGuardada = hL;
  fechaGuardada = fL;
  backupRuta = null; backupRutaIdx = null;
  document.getElementById('cancelRutaBox').style.display='none';
@@ -469,17 +474,22 @@ function guardarTodo(){
 }
 window.guardarKmInicio = async function(valor){ if(!valor) return; kmInicioGuardado = String(valor); guardarTodo(); }
 window.guardarLugar = async function(valor){ if(!valor) return; lugarGuardado = String(valor).toUpperCase(); guardarTodo(); }
-window.guardarHora = async function(valor){ if(!valor) return; horaGuardada = String(valor); guardarTodo(); }
+window.guardarHoraSalida = async function(valor){ if(!valor) return; horaSalidaGuardada = String(valor); guardarTodo(); }
+window.guardarHoraLlegada = async function(valor){ if(!valor) return; horaLlegadaGuardada = String(valor); guardarTodo(); }
+window.guardarHora = async function(valor){ if(!valor) return; horaSalidaGuardada = String(valor); guardarTodo(); }
 window.guardarFecha = async function(valor){ if(!valor) return; fechaGuardada = String(valor); guardarTodo(); }
 window.cargarGuardado = function(){
   var inpKm = document.getElementById('kmSalida');
   var inpLugar = document.getElementById('saleDe');
-  var inpHora = document.getElementById('hSalida');
+  var inpHoraS = document.getElementById('hSalida');
+  var inpHoraL = document.getElementById('hLlegada');
   var inpFecha = document.getElementById('fSalida');
   if(inpKm && kmInicioGuardado && !inpKm.value) inpKm.value = kmInicioGuardado;
   if(inpLugar && lugarGuardado && !inpLugar.value) inpLugar.value = lugarGuardado;
-  if(inpHora && horaGuardada && !inpHora.value) inpHora.value = horaGuardada;
+  if(inpHoraS && horaSalidaGuardada) inpHoraS.value = horaSalidaGuardada;
+  if(inpHoraL && horaLlegadaGuardada) inpHoraL.value = horaLlegadaGuardada;
   if(inpFecha && fechaGuardada && !inpFecha.value) inpFecha.value = fechaGuardada;
+  verHora();
 }
 document.addEventListener('visibilitychange', async ()=>{
   if(document.visibilityState === 'hidden'){
