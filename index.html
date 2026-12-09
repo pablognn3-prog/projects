@@ -121,6 +121,10 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
   <div style="flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;background:linear-gradient(180deg,#ffffff,#d9d9d9);color:black;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,0.3)"><div style="font-size:10px">Total litros</div><div id="totalLitrosConsumo" style="font-size:16px">0</div></div>
   <div style="flex:1;padding:10px;border-radius:12px;text-align:center;border:2px solid #c0c0c0;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:bold;box-shadow:0 5px 0 rgba(0,0,0,0.3)"><div style="font-size:10px">Promedio</div><div id="promedioConsumo" style="font-size:16px">0.00</div></div>
 </div>
+<div style="display:flex;gap:8px;margin:12px 0">
+  <div style="flex:1"><label class="label" style="color:white">Desde</label><input id="consDesde" type="date" onchange="cargarConsumo()" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000"></div>
+  <div style="flex:1"><label class="label" style="color:white">Hasta</label><input id="consHasta" type="date" onchange="cargarConsumo()" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000"></div>
+</div>
 <h3 style="color:white;font-weight:900;margin-top:10px">Viajes recientes</h3>
 <div id="lista"></div>
 </div>
@@ -436,6 +440,11 @@ setInterval(checkCierreDia, 30000);
 window.abrirConsumo = function(){
   document.getElementById('modalConsumo').style.display='block';
   document.getElementById('fechaConsumo').value = new Date().toISOString().slice(0,10);
+  let hoy = new Date();
+  let primerDia = new Date(hoy.getFullYear(), hoy.getMonth(), 1).toISOString().slice(0,10);
+  let ultimoDia = new Date(hoy.getFullYear(), hoy.getMonth()+1, 0).toISOString().slice(0,10);
+  document.getElementById('consDesde').value = primerDia;
+  document.getElementById('consHasta').value = ultimoDia;
   cargarConsumo();
 }
 window.cerrarConsumo = function(){
@@ -456,18 +465,25 @@ window.guardarConsumo = function(){
 }
 function cargarConsumo(){
   let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
-  let totalKm = lista.reduce((a,v)=>a+v.km,0);
-  let totalLitros = lista.reduce((a,v)=>a+v.litros,0);
+  let desde = document.getElementById('consDesde').value;
+  let hasta = document.getElementById('consHasta').value;
+  let filtrados = lista.filter(v=>{
+    if(desde && v.fecha < desde) return false;
+    if(hasta && v.fecha > hasta) return false;
+    return true;
+  });
+  let totalKm = filtrados.reduce((a,v)=>a+v.km,0);
+  let totalLitros = filtrados.reduce((a,v)=>a+v.litros,0);
   let promedio = totalKm ? (totalLitros/totalKm*100).toFixed(2) : '0.00';
   document.getElementById('totalKmConsumo').textContent = totalKm;
   document.getElementById('totalLitrosConsumo').textContent = totalLitros;
   document.getElementById('promedioConsumo').textContent = promedio;
   let html = "";
-  lista.slice(0,20).forEach(v=>{
+  filtrados.slice(0,30).forEach(v=>{
     let f = v.fecha ? v.fecha.split('-').reverse().join('/') : '';
     html += `<div style="background:rgba(255,255,255,0.1);border:1px solid #888;padding:10px;margin-top:8px;border-radius:8px;font-size:14px;color:white"><b>${f}</b> - ${v.km} km - ${v.litros} L - <b>${v.consumo} L/100km</b></div>`;
   });
-  document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#ccc;text-align:center;margin-top:10px'>Todavía no hay viajes</p>";
+  document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#ccc;text-align:center;margin-top:10px'>Sin viajes en ese rango</p>";
 }
 window.cambiarTema = function(){
   document.body.classList.toggle('tema-carbono');
