@@ -52,6 +52,9 @@ body.tema-carbono #modalConsumo input::placeholder{color:#666!important}
 body.tema-carbono #modalConsumo input[type="date"]{color:#000!important}
 body.tema-carbono button[onclick="guardar()"]{background:linear-gradient(180deg,#ffe600,#ffb800)!important;color:black!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5)!important}
 body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg,#ffe600,#ffb800)!important;color:black!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5)!important}
+.viaje-item{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#modalAccion{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:none;align-items:flex-end;justify-content:center}
+#modalAccion .box{background:#111;border:2px solid #c0c0c0;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px;color:white}
 </style>
 </head>
 <body class="pb-24">
@@ -125,8 +128,16 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
   <div style="flex:1"><label class="label" style="color:white">Desde</label><input id="consDesde" type="date" onchange="cargarConsumo()" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000"></div>
   <div style="flex:1"><label class="label" style="color:white">Hasta</label><input id="consHasta" type="date" onchange="cargarConsumo()" style="width:100%;padding:10px;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000"></div>
 </div>
-<h3 style="color:white;font-weight:900;margin-top:10px">Viajes recientes</h3>
+<h3 style="color:white;font-weight:900;margin-top:10px">Viajes recientes <span style="font-size:11px;font-weight:normal;color:#ccc">(mantené apretado para borrar/editar)</span></h3>
 <div id="lista"></div>
+</div>
+</div>
+<div id="modalAccion" onclick="if(event.target.id==='modalAccion')cerrarAccion()">
+<div class="box">
+<div id="accionTexto" style="font-weight:900;font-size:16px;margin-bottom:12px;text-align:center"></div>
+<button onclick="accionBorrar()" style="width:100%;padding:14px;border-radius:12px;background:#dc2626;color:white;font-weight:900;font-size:16px;margin-bottom:8px;border:2px solid #c0c0c0">🗑️ Borrar</button>
+<button onclick="accionEditar()" style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;margin-bottom:8px;border:2px solid #c0c0c0">✏️ Editar</button>
+<button onclick="cerrarAccion()" style="width:100%;padding:14px;border-radius:12px;background:#444;color:white;font-weight:900;font-size:16px;border:2px solid #c0c0c0">Cancelar</button>
 </div>
 </div>
 <script type="module">
@@ -463,27 +474,70 @@ window.guardarConsumo = function(){
   document.getElementById('litros').value="";
   cargarConsumo();
 }
+let idxAccion = null;
 function cargarConsumo(){
   let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
   let desde = document.getElementById('consDesde').value;
   let hasta = document.getElementById('consHasta').value;
-  let filtrados = lista.filter(v=>{
+  let filtrados = lista.map((v,idx)=>({v,idx})).filter(({v})=>{
     if(desde && v.fecha < desde) return false;
     if(hasta && v.fecha > hasta) return false;
     return true;
   });
-  let totalKm = filtrados.reduce((a,v)=>a+v.km,0);
-  let totalLitros = filtrados.reduce((a,v)=>a+v.litros,0);
+  let totalKm = filtrados.reduce((a,{v})=>a+v.km,0);
+  let totalLitros = filtrados.reduce((a,{v})=>a+v.litros,0);
   let promedio = totalKm ? (totalLitros/totalKm*100).toFixed(2) : '0.00';
   document.getElementById('totalKmConsumo').textContent = totalKm;
   document.getElementById('totalLitrosConsumo').textContent = totalLitros;
   document.getElementById('promedioConsumo').textContent = promedio;
   let html = "";
-  filtrados.slice(0,30).forEach(v=>{
+  filtrados.slice(0,30).forEach(({v,idx})=>{
     let f = v.fecha ? v.fecha.split('-').reverse().join('/') : '';
-    html += `<div style="background:rgba(255,255,255,0.1);border:1px solid #888;padding:10px;margin-top:8px;border-radius:8px;font-size:14px;color:white"><b>${f}</b> - ${v.km} km - ${v.litros} L - <b>${v.consumo} L/100km</b></div>`;
+    html += `<div class="viaje-item" data-idx="${idx}" style="background:rgba(255,255,255,0.1);border:1px solid #888;padding:10px;margin-top:8px;border-radius:8px;font-size:14px;color:white"><b>${f}</b> - ${v.km} km - ${v.litros} L - <b>${v.consumo} L/100km</b></div>`;
   });
   document.getElementById('lista').innerHTML = html || "<p style='font-size:13px;color:#ccc;text-align:center;margin-top:10px'>Sin viajes en ese rango</p>";
+  document.querySelectorAll('.viaje-item').forEach(el=>{
+    let timer=null;
+    el.addEventListener('touchstart',()=>{ timer=setTimeout(()=>{ abrirAccion(parseInt(el.dataset.idx)); },600); },{passive:true});
+    el.addEventListener('touchend',()=>clearTimeout(timer));
+    el.addEventListener('touchmove',()=>clearTimeout(timer));
+    el.addEventListener('mousedown',()=>{ timer=setTimeout(()=>{ abrirAccion(parseInt(el.dataset.idx)); },600); });
+    el.addEventListener('mouseup',()=>clearTimeout(timer));
+    el.addEventListener('mouseleave',()=>clearTimeout(timer));
+    el.addEventListener('contextmenu',e=>{ e.preventDefault(); abrirAccion(parseInt(el.dataset.idx)); });
+  });
+}
+function abrirAccion(idx){
+  idxAccion = idx;
+  let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
+  let v = lista[idx];
+  if(!v) return;
+  let f = v.fecha.split('-').reverse().join('/');
+  document.getElementById('accionTexto').textContent = `${f} - ${v.km} km - ${v.litros} L`;
+  document.getElementById('modalAccion').style.display='flex';
+}
+window.cerrarAccion = function(){ document.getElementById('modalAccion').style.display='none'; idxAccion=null; }
+window.accionBorrar = function(){
+  if(idxAccion===null) return;
+  let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
+  lista.splice(idxAccion,1);
+  localStorage.setItem('viajesConsumo', JSON.stringify(lista));
+  cerrarAccion();
+  cargarConsumo();
+}
+window.accionEditar = function(){
+  if(idxAccion===null) return;
+  let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
+  let v = lista[idxAccion];
+  document.getElementById('fechaConsumo').value = v.fecha;
+  document.getElementById('km').value = v.km;
+  document.getElementById('litros').value = v.litros;
+  lista.splice(idxAccion,1);
+  localStorage.setItem('viajesConsumo', JSON.stringify(lista));
+  cerrarAccion();
+  cargarConsumo();
+  document.getElementById('fechaConsumo').scrollIntoView({behavior:'smooth'});
+  alert('Editá los datos arriba y tocá Guardar viaje');
 }
 window.cambiarTema = function(){
   document.body.classList.toggle('tema-carbono');
