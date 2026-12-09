@@ -53,8 +53,11 @@ body.tema-carbono #modalConsumo input[type="date"]{color:#000!important}
 body.tema-carbono button[onclick="guardar()"]{background:linear-gradient(180deg,#ffe600,#ffb800)!important;color:black!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5)!important}
 body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg,#ffe600,#ffb800)!important;color:black!important;border:2px solid #c0c0c0!important;box-shadow:0 5px 0 #b38600,0 8px 15px rgba(0,0,0,0.5)!important}
 .viaje-item{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.ruta-item{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #modalAccion{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:none;align-items:flex-end;justify-content:center}
 #modalAccion .box{background:#111;border:2px solid #c0c0c0;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px;color:white}
+#modalRutaAccion{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:none;align-items:flex-end;justify-content:center}
+#modalRutaAccion .box{background:#111;border:2px solid #c0c0c0;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px;color:white}
 </style>
 </head>
 <body class="pb-24">
@@ -81,6 +84,7 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
 </div>
 <div class="card overflow-hidden"><div class="bg-[#dbeafe] px-4 py-3 flex justify-between"><h2 class="font-black text-[#1e3a8a]">RUTA ACTUAL</h2><span class="bg-[#1e3a8a]/20 text-[#1e3a8a] text-[11px] font-bold px-3 py-1 rounded-full">ACTIVO</span></div><div class="table-wrap"><table><thead><tr><th>Hora</th><th>Día</th><th>Fecha</th><th>Sale de</th><th>Hora</th><th>Día</th><th>Fecha Llega</th><th>Llegada a</th><th>Km Comunes</th><th>Km 100</th><th>Km Viático</th><th>Control</th><th>X</th></tr></thead><tbody id="tbody"></tbody></table></div><div class="grid grid-cols-3 gap-2 p-3 bg-[#f8fafc] border-t"><div class="text-center"><div class="text-[10px] font-bold text-gray-500">TOTAL KM</div><div id="totKm" class="font-black text-[#1e3a8a] text-lg">0 km</div></div><div class="text-center"><div class="text-[10px] font-bold text-gray-500">TOTAL KM 100%</div><div id="tot100" class="font-black text-orange-600 text-lg">0 km</div></div><div class="text-center"><div class="text-[10px] font-bold text-gray-500">TOTAL KM VIÁTICO</div><div id="totViat" class="font-black text-green-700 text-lg">0 km</div></div></div><div class="text-center text-[11px] text-gray-500 pb-3">Viático mínimo por viaje: 350 km</div></div>
 <div class="card p-5"><h2 class="text-[20px] font-black text-[#1e3a8a]">Nuevo registro</h2>
+<div id="cancelRutaBox" style="display:none;margin:10px 0"><button onclick="cancelarEdicionRuta()" style="width:100%;padding:12px;border-radius:12px;background:#dc2626;color:white;font-weight:900;border:2px solid #c0c0c0">❌ Cancelar edición (volver sin guardar)</button></div>
 <div class="grid grid-cols-2 gap-3 mt-4">
 <div><label class="label">Hora salida</label><div class="hora-wrap"><input id="hSalida" type="time" class="input-field" value="08:30" oninput="check100();verHora();guardarHora(this.value)" onblur="guardarHora(this.value)"><span id="verSalida" class="hora-ver">08:30 hs</span></div></div>
 <div><label class="label">Día salida (automático)</label><select id="dSalida" class="input-field" onchange="check100()"><option>Lun</option><option>Mar</option><option>Mie</option><option>Jue</option><option>Vie</option><option>Sab</option><option>Dom</option></select></div>
@@ -112,6 +116,7 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
 <div id="modalConsumo" class="modal" onclick="if(event.target.id==='modalConsumo')cerrarConsumo()">
 <div class="modal-content">
 <div class="flex justify-between items-center mb-3"><h2 class="font-black text-[18px]" style="color:white;text-shadow:0 2px 4px black">MI RUTA - CONSUMO</h2><button onclick="cerrarConsumo()" class="bg-gray-200 px-4 py-2 rounded-full font-bold text-black">X</button></div>
+<div id="cancelConsumoBox" style="display:none;margin:10px 0"><button onclick="cancelarEdicionConsumo()" style="width:100%;padding:12px;border-radius:12px;background:#dc2626;color:white;font-weight:900;border:2px solid #c0c0c0">❌ Cancelar edición (volver sin guardar)</button></div>
 <label class="label" style="color:white">Fecha</label>
 <input id="fechaConsumo" type="date" style="width:100%;padding:12px;margin:6px 0;border-radius:10px;border:2px solid #c0c0c0;background:#fff;font-weight:bold;color:#000">
 <label class="label" style="color:white">Km recorridos</label>
@@ -138,6 +143,14 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
 <button onclick="accionBorrar()" style="width:100%;padding:14px;border-radius:12px;background:#dc2626;color:white;font-weight:900;font-size:16px;margin-bottom:8px;border:2px solid #c0c0c0">🗑️ Borrar</button>
 <button onclick="accionEditar()" style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;margin-bottom:8px;border:2px solid #c0c0c0">✏️ Editar</button>
 <button onclick="cerrarAccion()" style="width:100%;padding:14px;border-radius:12px;background:#444;color:white;font-weight:900;font-size:16px;border:2px solid #c0c0c0">Cancelar</button>
+</div>
+</div>
+<div id="modalRutaAccion" onclick="if(event.target.id==='modalRutaAccion')cerrarRutaAccion()">
+<div class="box">
+<div id="rutaAccionTexto" style="font-weight:900;font-size:16px;margin-bottom:12px;text-align:center"></div>
+<button onclick="rutaAccionBorrar()" style="width:100%;padding:14px;border-radius:12px;background:#dc2626;color:white;font-weight:900;font-size:16px;margin-bottom:8px;border:2px solid #c0c0c0">🗑️ Borrar</button>
+<button onclick="rutaAccionEditar()" style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(180deg,#ffe600,#ffb800);color:black;font-weight:900;font-size:16px;margin-bottom:8px;border:2px solid #c0c0c0">✏️ Editar</button>
+<button onclick="cerrarRutaAccion()" style="width:100%;padding:14px;border-radius:12px;background:#444;color:white;font-weight:900;font-size:16px;border:2px solid #c0c0c0">Cancelar</button>
 </div>
 </div>
 <script type="module">
@@ -330,6 +343,8 @@ function calcPreview(){
 }
 window.calcPreview = calcPreview;
 function filtradosPeriodo(){let d=document.getElementById('perDesde').value,h=document.getElementById('perHasta').value;return registros.filter(r=>{let f=r.fS||'';return f>=d&&f<=h;});}
+let backupRuta = null;
+let backupRutaIdx = null;
 window.guardar = async function(){
  autoDia();
  const hS=document.getElementById('hSalida').value,fS=document.getElementById('fSalida').value,sale=document.getElementById('saleDe').value.toUpperCase(),llega=document.getElementById('llegaA').value.toUpperCase(),kmS=parseInt(document.getElementById('kmSalida').value)||0,hL=document.getElementById('hLlegada').value,fL=document.getElementById('fLlegada').value,kmL=parseInt(document.getElementById('kmLlegada').value)||0,ctrl=document.getElementById('controlNum').value||'1',corte=parseInt(document.getElementById('kmCorte13').value)||0;
@@ -347,23 +362,83 @@ window.guardar = async function(){
  else if(diaRealS==='Sab' && diaRealL==='Sab' && horaNum(hL)<780){ kmCom=kmTotal; km100=0; }
  else { kmCom=kmTotal; km100=0; }
  let kmViatico=Math.max(kmTotal,350);
- registros.push({hS,dS:diaRealS,fS,sale,hL,dL:diaRealL,fL,llega,kmComunes:kmCom,km100,kmViatico,control:ctrl});
+ registros.push({hS,dS:diaRealS,fS,sale,hL,dL:diaRealL,fL,llega,kmComunes:kmCom,km100,kmViatico,control:ctrl,kmS,kmL,corte});
  kmInicioGuardado = String(kmL);
  lugarGuardado = llega;
  horaGuardada = hL;
  fechaGuardada = fL;
+ backupRuta = null; backupRutaIdx = null;
+ document.getElementById('cancelRutaBox').style.display='none';
  await guardarEnNube(); render();
  document.getElementById('saleDe').value=llega;document.getElementById('llegaA').value='';document.getElementById('kmSalida').value=kmL;document.getElementById('kmLlegada').value='';document.getElementById('kmCorte13').value='';document.getElementById('hSalida').value=hL;document.getElementById('fSalida').value=fL;document.getElementById('calc100').textContent='';check100();verHora();
  cargarGuardado();
 }
+let idxRutaAccion = null;
 window.render = function(){
  const tb=document.getElementById('tbody');let fil=filtradosPeriodo();
  if(registros.length===0){tb.innerHTML='<tr><td colspan=13 style=padding:30px;text-align:center>Sin registros</td></tr>';}else{
-  let html='',tk=0,t100=0,tv=0;registros.forEach((r,i)=>{tk+=r.kmComunes;t100+=r.km100;tv+=r.kmViatico;html+=`<tr><td>${r.hS}</td><td>${r.dS}</td><td>${r.fS}</td><td style=font-weight:800>${r.sale}</td><td>${r.hL}</td><td>${r.dL}</td><td>${r.fL}</td><td style=font-weight:800>${r.llega}</td><td>${r.kmComunes} km</td><td style="${r.km100>0?'color:#ea580c;font-weight:800':''}">${r.km100>0?r.km100+' km':'-'}</td><td style=font-weight:900;color:green>${r.kmViatico} km</td><td>${r.control}</td><td><button onclick="borrarUno(${i})" style="background:#fee2e2;color:#dc2626;font-weight:900;padding:4px 10px;border-radius:8px">X</button></td></tr>`});tb.innerHTML=html;
+  let html='',tk=0,t100=0,tv=0;registros.forEach((r,i)=>{tk+=r.kmComunes;t100+=r.km100;tv+=r.kmViatico;html+=`<tr class="ruta-item" data-idx="${i}"><td>${r.hS}</td><td>${r.dS}</td><td>${r.fS}</td><td style=font-weight:800>${r.sale}</td><td>${r.hL}</td><td>${r.dL}</td><td>${r.fL}</td><td style=font-weight:800>${r.llega}</td><td>${r.kmComunes} km</td><td style="${r.km100>0?'color:#ea580c;font-weight:800':''}">${r.km100>0?r.km100+' km':'-'}</td><td style=font-weight:900;color:green>${r.kmViatico} km</td><td>${r.control}</td><td><button onclick="borrarUno(${i})" style="background:#fee2e2;color:#dc2626;font-weight:900;padding:4px 10px;border-radius:8px">X</button></td></tr>`});tb.innerHTML=html;
   document.getElementById('totKm').textContent=tk+' km';document.getElementById('tot100').textContent=t100+' km';document.getElementById('totViat').textContent=tv+' km';
  }
  let pkCom=0,pk100=0,ctrlCount=0;fil.forEach(r=>{pkCom+=r.kmComunes;pk100+=r.km100;ctrlCount+=parseInt(r.control)||0;});
  document.getElementById('perKmCom').textContent=pkCom+' km';document.getElementById('perKm100').textContent=pk100+' km';document.getElementById('perCtrl').textContent=ctrlCount+' controles';
+ document.querySelectorAll('.ruta-item').forEach(el=>{
+   let timer=null;
+   el.addEventListener('touchstart',()=>{ timer=setTimeout(()=>{ abrirRutaAccion(parseInt(el.dataset.idx)); },600); },{passive:true});
+   el.addEventListener('touchend',()=>clearTimeout(timer));
+   el.addEventListener('touchmove',()=>clearTimeout(timer));
+   el.addEventListener('mousedown',()=>{ timer=setTimeout(()=>{ abrirRutaAccion(parseInt(el.dataset.idx)); },600); });
+   el.addEventListener('mouseup',()=>clearTimeout(timer));
+   el.addEventListener('mouseleave',()=>clearTimeout(timer));
+   el.addEventListener('contextmenu',e=>{ e.preventDefault(); abrirRutaAccion(parseInt(el.dataset.idx)); });
+ });
+}
+function abrirRutaAccion(idx){
+  idxRutaAccion = idx;
+  let r = registros[idx];
+  if(!r) return;
+  document.getElementById('rutaAccionTexto').textContent = `${r.fS} ${r.hS} ${r.sale} → ${r.fL} ${r.hL} ${r.llega}`;
+  document.getElementById('modalRutaAccion').style.display='flex';
+}
+window.cerrarRutaAccion = function(){ document.getElementById('modalRutaAccion').style.display='none'; idxRutaAccion=null; }
+window.rutaAccionBorrar = async function(){
+  if(idxRutaAccion===null) return;
+  registros.splice(idxRutaAccion,1);
+  cerrarRutaAccion();
+  await guardarEnNube();
+  render();
+}
+window.rutaAccionEditar = async function(){
+  if(idxRutaAccion===null) return;
+  let r = registros[idxRutaAccion];
+  backupRuta = {...r};
+  backupRutaIdx = idxRutaAccion;
+  document.getElementById('hSalida').value = r.hS;
+  document.getElementById('fSalida').value = r.fS;
+  document.getElementById('saleDe').value = r.sale;
+  document.getElementById('hLlegada').value = r.hL;
+  document.getElementById('fLlegada').value = r.fL;
+  document.getElementById('llegaA').value = r.llega;
+  document.getElementById('controlNum').value = r.control;
+  if(r.kmS) document.getElementById('kmSalida').value = r.kmS;
+  if(r.kmL) document.getElementById('kmLlegada').value = r.kmL;
+  if(r.corte) document.getElementById('kmCorte13').value = r.corte;
+  registros.splice(idxRutaAccion,1);
+  cerrarRutaAccion();
+  document.getElementById('cancelRutaBox').style.display='block';
+  await guardarEnNube();
+  render();
+  autoDia(); check100(); verHora();
+  document.getElementById('hSalida').scrollIntoView({behavior:'smooth'});
+  alert('Editá los datos arriba y tocá Guardar y Calcular Ruta');
+}
+window.cancelarEdicionRuta = async function(){
+  if(!backupRuta) return;
+  registros.splice(backupRutaIdx,0,backupRuta);
+  backupRuta=null; backupRutaIdx=null;
+  document.getElementById('cancelRutaBox').style.display='none';
+  await guardarEnNube();
+  render();
 }
 window.borrarUno = async function(i){registros.splice(i,1);await guardarEnNube();render();}
 window.borrarTodo = async function(){if(confirm('¿Borrar todos?')){registros=[];await guardarEnNube();render();}}
@@ -459,6 +534,8 @@ window.abrirConsumo = function(){
 window.cerrarConsumo = function(){
   document.getElementById('modalConsumo').style.display='none';
 }
+let backupConsumo = null;
+let backupConsumoIdx = null;
 window.guardarConsumo = function(){
   const fecha = document.getElementById('fechaConsumo').value;
   const km = parseFloat(document.getElementById('km').value);
@@ -470,6 +547,8 @@ window.guardarConsumo = function(){
   localStorage.setItem('viajesConsumo', JSON.stringify(lista));
   document.getElementById('km').value="";
   document.getElementById('litros').value="";
+  backupConsumo=null; backupConsumoIdx=null;
+  document.getElementById('cancelConsumoBox').style.display='none';
   cargarConsumo();
 }
 let idxAccion = null;
@@ -527,15 +606,27 @@ window.accionEditar = function(){
   if(idxAccion===null) return;
   let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
   let v = lista[idxAccion];
+  backupConsumo = {...v};
+  backupConsumoIdx = idxAccion;
   document.getElementById('fechaConsumo').value = v.fecha;
   document.getElementById('km').value = v.km;
   document.getElementById('litros').value = v.litros;
   lista.splice(idxAccion,1);
   localStorage.setItem('viajesConsumo', JSON.stringify(lista));
   cerrarAccion();
+  document.getElementById('cancelConsumoBox').style.display='block';
   cargarConsumo();
   document.getElementById('fechaConsumo').scrollIntoView({behavior:'smooth'});
   alert('Editá los datos arriba y tocá Guardar viaje');
+}
+window.cancelarEdicionConsumo = function(){
+  if(!backupConsumo) return;
+  let lista = JSON.parse(localStorage.getItem('viajesConsumo') || '[]');
+  lista.splice(backupConsumoIdx,0,backupConsumo);
+  localStorage.setItem('viajesConsumo', JSON.stringify(lista));
+  backupConsumo=null; backupConsumoIdx=null;
+  document.getElementById('cancelConsumoBox').style.display='none';
+  cargarConsumo();
 }
 window.cambiarTema = function(){
   document.body.classList.toggle('tema-carbono');
