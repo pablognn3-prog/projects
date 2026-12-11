@@ -58,6 +58,8 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
 #modalAccion .box{background:#111;border:2px solid #c0c0c0;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px;color:white}
 #modalRutaAccion{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:10000;display:none;align-items:flex-end;justify-content:center}
 #modalRutaAccion .box{background:#111;border:2px solid #c0c0c0;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px;color:white}
+.pass-wrap{position:relative}
+.pass-wrap .ojo{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:transparent;border:none;font-size:20px;cursor:pointer;padding:6px}
 </style>
 </head>
 <body class="pb-24">
@@ -66,9 +68,10 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
     <div class="text-[28px] font-black text-[#1e3a8a]">Mi Ruta</div>
     <p class="text-[13px] text-gray-500 mt-2">Entrá con tu Gmail para que tus viajes se guarden y no se pierdan.</p>
     <input id="emailLogin" type="email" class="input-field mt-5" placeholder="tu Gmail, ej: juan@gmail.com">
-    <input id="passLogin" type="password" class="input-field mt-2" placeholder="contraseña (mínimo 6)">
+    <div class="pass-wrap mt-2"><input id="passLogin" type="password" class="input-field" placeholder="contraseña (mínimo 6)" style="padding-right:48px"><button type="button" class="ojo" onclick="verClave()">👁️</button></div>
     <button onclick="loginEmail()" class="w-full bg-[#1e3a8a] text-white font-black py-4 rounded-xl mt-3">Entrar con mi Gmail</button>
     <button onclick="crearCuentaEmail()" class="w-full text-[12px] text-[#1e3a8a] font-bold mt-3 underline">¿Primera vez? Crear cuenta con este Gmail</button>
+    <button onclick="recuperarClave()" class="w-full text-[12px] text-gray-600 font-bold mt-2 underline">Olvidé mi contraseña</button>
     <div id="loginError" class="text-[12px] text-red-600 mt-3"></div>
     <p class="text-[11px] text-gray-400 mt-3">Anda en WhatsApp, iPhone y Android.</p>
   </div>
@@ -153,9 +156,16 @@ body.tema-carbono button[onclick="exportar()"]{background:linear-gradient(180deg
 <button onclick="cerrarRutaAccion()" style="width:100%;padding:14px;border-radius:12px;background:#444;color:white;font-weight:900;font-size:16px;border:2px solid #c0c0c0">Cancelar</button>
 </div>
 </div>
+<script>
+function verClave(){
+  var i=document.getElementById('passLogin');
+  if(!i) return;
+  if(i.type==='password'){ i.type='text'; } else { i.type='password'; }
+}
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getAuth, signOut, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const firebaseConfig = {
   apiKey: "AIzaSyBtE7xSCMKB5jgW3yXv7fwAEVvLDW4RLlw",
@@ -249,7 +259,12 @@ window.loginEmail = async () => {
   const pass = document.getElementById('passLogin').value;
   if(!email || !pass){ el.textContent='Poné tu Gmail y tu contraseña'; return; }
   try { await signInWithEmailAndPassword(auth, email, pass); }
-  catch(e){ el.textContent='No se pudo entrar. Si es la primera vez tocá Crear cuenta con este Gmail.'; }
+  catch(e){
+    if(e.code==='auth/invalid-credential' || e.code==='auth/wrong-password') el.textContent='Contraseña incorrecta. Tocá Olvidé mi contraseña.';
+    else if(e.code==='auth/user-not-found') el.textContent='Ese Gmail no tiene cuenta. Tocá Crear cuenta.';
+    else if(e.code==='auth/invalid-email') el.textContent='El Gmail está mal escrito.';
+    else el.textContent='No se pudo entrar. Probá Olvidé mi contraseña o Crear cuenta.';
+  }
 };
 window.crearCuentaEmail = async () => {
   const el = document.getElementById('loginError');
@@ -257,7 +272,14 @@ window.crearCuentaEmail = async () => {
   const pass = document.getElementById('passLogin').value;
   if(!email || pass.length < 6){ el.textContent='Poné tu Gmail y una contraseña de mínimo 6'; return; }
   try { await createUserWithEmailAndPassword(auth, email, pass); }
-  catch(e){ el.textContent = e.code === 'auth/email-already-in-use' ? 'Ese Gmail ya tiene cuenta, tocá Entrar con mi Gmail' : e.message; }
+  catch(e){ el.textContent = e.code === 'auth/email-already-in-use' ? 'Ese Gmail ya tiene cuenta, tocá Entrar o Olvidé mi contraseña' : e.message; }
+};
+window.recuperarClave = async () => {
+  const el = document.getElementById('loginError');
+  const email = document.getElementById('emailLogin').value.trim();
+  if(!email){ el.textContent='Poné tu Gmail arriba y tocá Olvidé mi contraseña'; return; }
+  try { await sendPasswordResetEmail(auth, email); el.style.color='green'; el.textContent='Te mandé un mail a '+email+' para poner una clave nueva. Revisá spam si no llega.'; }
+  catch(e){ el.style.color='red'; el.textContent = e.code==='auth/user-not-found' ? 'Ese Gmail no tiene cuenta. Tocá Crear cuenta.' : 'No se pudo mandar el mail. Fijate que el Gmail esté bien escrito.'; }
 };
 window.cerrarSesion = async () => { await signOut(auth); };
 onAuthStateChanged(auth, async (user)=>{
